@@ -237,10 +237,17 @@ Invocation UIDs
 ~~~~~~~~~~~~~~~
 
 Each generated invocation remains a normal AEtest result item. A single loop
-retains its existing UID. Nested loops join their iteration UIDs into a path,
-for example ``check[devices=r1]/check[pids=p1]``. Repeated inner UIDs remain
-unique under different outer iterations. UID filters receive the full nested
-path as the generated section's UID.
+retains its existing UID. When nested iterations use the default section-name
+prefix, their parameter brackets are combined, for example
+``check[devices=r1][pids=p1]``. Repeated inner UIDs remain unique under different
+outer iterations. UID filters and retry selectors use this complete UID.
+
+Explicit ``uids`` replace the generated name for that loop dimension; AEtest
+does not add a section-name prefix to them. Two custom dimensions such as
+``uids=['west']`` and ``uids=['router1']`` produce ``west/router1``. A custom
+outer UID and a default inner UID produce ``west/check[pids=p1]``. If explicit
+UIDs include the same ``check[...]`` form themselves, they can also be combined
+into adjacent brackets. Other custom paths retain ``/`` separators.
 
 Within a nested UID component, ``%`` is encoded as ``%25`` and ``/`` as ``%2F``
 to keep path boundaries unambiguous. This encoding applies only to nested
@@ -278,6 +285,10 @@ inner-over-outer precedence. Composed loops require each iteration's
 ``parameters`` to be a mapping.
 
 See :ref:`aetest_loop_retry_scope` for combining loops with retries.
+The `runnable loop and retry examples
+<https://github.com/CiscoTestAutomation/examples/tree/85b21158963dfced84d1e82c98e7629b33163f44/loop_retry>`__
+demonstrate nested loops, custom UIDs, and the effect of retry placement without
+requiring a device testbed.
 
 
 Loop Parameters
