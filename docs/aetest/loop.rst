@@ -286,7 +286,7 @@ inner-over-outer precedence. Composed loops require each iteration's
 
 See :ref:`aetest_loop_retry_scope` for combining loops with retries.
 The `runnable loop and retry examples
-<https://github.com/CiscoTestAutomation/examples/tree/85b21158963dfced84d1e82c98e7629b33163f44/loop_retry>`__
+<https://github.com/CiscoTestAutomation/examples/tree/master/loop_retry>`__
 demonstrate nested loops, custom UIDs, and the effect of retry placement without
 requiring a device testbed.
 

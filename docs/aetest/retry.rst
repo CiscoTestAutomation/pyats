@@ -167,7 +167,7 @@ parameters describe the innermost active retry boundary.
 See :ref:`aetest_hierarchical_looping` for parameter precedence, input replay,
 and nested UID formatting.
 Run the `loop and retry scope examples
-<https://github.com/CiscoTestAutomation/examples/tree/85b21158963dfced84d1e82c98e7629b33163f44/loop_retry>`__
+<https://github.com/CiscoTestAutomation/examples/tree/master/loop_retry>`__
 to compare retries outside both loops, between the loops, and inside both loops.
 
 
