@@ -1,5 +1,6 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
+__build__/
 *.py[cod]
 *$py.class
 
@@ -99,3 +100,11 @@ ENV/
 
 # mypy
 .mypy_cache/
+
+# Internal styling and template
+_static
+_templates
+
+# .vscode
+.vscode
+.history
