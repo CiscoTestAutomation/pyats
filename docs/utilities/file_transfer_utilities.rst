@@ -115,6 +115,109 @@ The following example shows a sample operation on such a host:
         destination = 'ftp://myserver.domain.com/remote/path/to/file')
 
 
+.. _pyats_host_initiated_scp:
+
+Host-initiated SCP for device copies
+-----------------------------------
+
+Set ``use_local_client=True`` on the Genie SDK copy APIs to make the pyATS
+execution host the SCP client and the device the SCP server. The default
+mode initiates the transfer from the device.
+
+The ``local_path`` argument identifies the device file in both directions.
+In host-initiated mode, ``remote_path`` identifies the file or destination
+directory on the execution host.
+
+.. code-block:: python
+
+    device.api.copy_to_device(
+        remote_path="/tmp/artifact.txt",
+        local_path="flash:artifact.txt",
+        use_local_client=True,
+    )
+
+    result = device.api.copy_from_device(
+        local_path="flash:artifact.txt",
+        remote_path="/tmp/downloaded.txt",
+        use_local_client=True,
+        return_result=True,
+    )
+
+Omit ``protocol`` or set it to ``scp``. Host-initiated SCP uses the device's
+SSH connection settings. Leave ``server``, ``port``, ``vrf``, ``interface``,
+``compact``, and ``use_kstack`` unset. To download into an existing host
+directory, pass the directory as ``remote_path``. The API generates a
+filename for the download. It replaces a destination file after SCP
+completes and verifies the received byte count.
+
+SSH connection settings
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Define a connection named ``ssh`` in the device's testbed entry. Provide
+``protocol: ssh``, an ``ip`` or ``host``, and device login credentials. The
+SSH port defaults to 22. When ``login_creds`` lists credentials for multiple
+login stages, the SCP client uses the final entry.
+
+This example uses a ``default`` device credential and a known-hosts file
+containing the trusted device host key. Set ``DEVICE_PASSWORD`` in the
+execution environment.
+
+.. code-block:: yaml
+
+    devices:
+      router:
+        os: iosxe
+        credentials:
+          default:
+            username: automation
+            password: "%ENV{DEVICE_PASSWORD}"
+        connections:
+          ssh:
+            protocol: ssh
+            ip: 192.0.2.10
+            port: 22
+            login_creds: [default]
+            ssh_options: "-o UserKnownHostsFile=~/.ssh/known_hosts"
+
+Connect with Unicon before copying so Genie can inspect and configure the
+device. If the ``ssh`` connection uses ``sshtunnel``, establish that local
+Unicon tunnel first. The SCP client checks the host key against the original
+device address and port when connecting through the tunnel.
+
+The SCP client uses password authentication by default. Add ``-i`` or
+``-o IdentityFile`` to ``ssh_options`` to supply private keys. Set
+``passphrase`` on the selected credential for encrypted keys. The client
+tries the configured password as a fallback when one is available.
+
+Host-key verification is enabled by default. Explicitly setting
+``StrictHostKeyChecking=no`` or ``UserKnownHostsFile=/dev/null`` disables it.
+``ConnectTimeout`` in ``ssh_options`` applies when the API's ``timeout``
+argument is ``None``.
+
+Device prerequisites
+~~~~~~~~~~~~~~~~~~~~
+
+The SCP login account needs read permission for downloads and write
+permission for uploads. The connected CLI account also needs permission to
+inspect and temporarily configure the SCP or SSH server.
+
+* **IOS XE** requires an SSH server with host keys and AAA EXEC
+  authorization. Genie adds ``ip scp server enable`` when needed. On
+  releases that support IOS XE key hashes, Genie can temporarily associate
+  an explicitly supplied RSA key with an existing local user.
+* **IOS XR** provides SCP through its SSH server. Genie enables
+  ``ssh server v2`` and the SSH server's VRF binding when needed. Set
+  ``vrf`` in the testbed's ``ssh`` connection for a non-default VRF. For
+  key authentication, configure the user's public key on the device first.
+* **NX-OS** requires SSH and host keys. Genie enables
+  ``feature scp-server`` when needed. The SCP user's role must authorize
+  access to the target filesystem. For key authentication, configure the
+  user's public key on the device first.
+
+When a transfer succeeds, fails, or times out, Genie attempts to restore the
+settings it added. Check the log for any restoration failure.
+
+
 Multi-Homed Server Handling
 ---------------------------
 
