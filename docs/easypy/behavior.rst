@@ -340,6 +340,11 @@ JobLog.<job-name>
 testbed.static.yaml
     Contents of the ``--testbed-file``, if specified by the user.
 
+testbed.actual.extended.yaml
+    Final testbed data written to runinfo when Easypy applies an ``extends``
+    chain from the supplied ``--testbed-file``. It includes inherited values
+    and resolved pyATS markup, which may include credentials.
+
 testbed.clean.yaml
     Contents of the ``--clean_file``, if specified by the user.
 
