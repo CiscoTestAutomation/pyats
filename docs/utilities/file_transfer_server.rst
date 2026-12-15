@@ -23,6 +23,10 @@ The `FileServer` class and related Easypy Plugin are found in the
 with every pyATS run as long as it is installed.
 
 
+For device copies started by the execution host, see
+:ref:`pyats_host_initiated_scp`.
+
+
 Using the Plugin
 ----------------
 
